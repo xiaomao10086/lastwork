@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="brand-grad" x1="72" y1="72" x2="440" y2="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="accent-grad" x1="72" y1="440" x2="440" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Geometric M: two vertical pillars + V connector -->
+  <!-- Left pillar -->
+  <rect x="72" y="96" width="96" height="320" rx="48" fill="url(#brand-grad)"/>
+
+  <!-- Right pillar -->
+  <rect x="344" y="96" width="96" height="320" rx="48" fill="url(#brand-grad)"/>
+
+  <!-- Center V connector — two angled bars meeting at bottom center -->
+  <!-- Left diagonal -->
+  <path d="M168 160 L 256 340 L 256 416" stroke="url(#brand-grad)" stroke-width="68" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- Right diagonal -->
+  <path d="M344 160 L 256 340 L 256 416" stroke="url(#brand-grad)" stroke-width="68" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- Subtle accent glow behind mark -->
+  <circle cx="256" cy="256" r="200" fill="url(#accent-grad)" opacity="0.5"/>
+</svg>

@@ -1,0 +1,12 @@
+---
+// Timeline container — wraps TimelineItem components
+---
+
+<div class="relative pl-8 sm:pl-10" role="list">
+  <!-- Vertical line -->
+  <div class="absolute left-[7px] sm:left-[9px] top-1 bottom-1 w-0.5 bg-[var(--color-border)]" aria-hidden="true"></div>
+
+  <div class="space-y-8">
+    <slot />
+  </div>
+</div>

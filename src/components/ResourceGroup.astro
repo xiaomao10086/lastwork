@@ -1,0 +1,32 @@
+---
+import ResourceCard from './ResourceCard.astro';
+
+export interface ResourceItem {
+  name: string;
+  description?: string;
+  link?: string;
+  tag?: string;
+}
+
+export interface Props {
+  title: string;
+  items: ResourceItem[];
+}
+
+const { title, items } = Astro.props;
+---
+
+<section class="mb-10" aria-labelledby={`resource-group-${title.replace(/\s+/g, '-')}`}>
+  <h3 id={`resource-group-${title.replace(/\s+/g, '-')}`} class="text-lg font-semibold text-[var(--color-text-heading)] mb-4 pb-2 border-b border-[var(--color-border)]">
+    {title}
+  </h3>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+    {items.map((item) => (
+      <ResourceCard
+        name={item.name}
+        description={item.description}
+        link={item.link}
+        tag={item.tag}
+      />
+    ))}
+  </section>

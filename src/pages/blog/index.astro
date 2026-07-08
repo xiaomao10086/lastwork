@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { getCollection } from 'astro:content';
+
+const posts = await getCollection('blog');
+// Sort by publishedAt descending
+posts.sort((a, b) => {
+  const dateA = new Date(a.data.publishedAt).getTime();
+  const dateB = new Date(b.data.publishedAt).getTime();
+  return dateB - dateA;
+});
+
+const siteUrl = Astro.site?.href ?? 'https://mark-portfolio.dev';
+const blogUrl = `${siteUrl}/blog`;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  '@id': `${blogUrl}#blog`,
+  name: "Mark's Blog",
+  description: 'Mark 的学习记录、踩坑笔记和项目开发日志。',
+  url: blogUrl,
+  inLanguage: 'zh-CN',
+  blogPost: posts.map((post) => {
+    const slug = (post.id.split('/').pop() || post.id).replace(/\.md$/, '');
+    return {
+      '@type': 'BlogPosting',
+      '@id': `${blogUrl}/${slug}#blogposting`,
+      headline: post.data.title,
+      description: post.data.summary,
+      datePublished: post.data.publishedAt instanceof Date
+        ? post.data.publishedAt.toISOString()
+        : String(post.data.publishedAt),
+      url: `${blogUrl}/${slug}`,
+    };
+  }),
+};
+---
+
+<BaseLayout
+  title="博客"
+  description="Mark 的学习记录、踩坑笔记和项目开发日志。涵盖 AI 编程、前端开发、Python 学习等主题。"
+  keywords="技术博客,编程博客,AI编程,前端开发,Python,学习笔记,项目复盘,Mark博客"
+  ogType="blog"
+  structuredData={structuredData}
+>
+  <Fragment slot="head">
+    <link rel="alternate" type="application/rss+xml" title="Mark's Blog RSS" href="/rss.xml" />
+  </Fragment>
+
+  <section class="section pt-28 lg:pt-36">
+    <div class="container-page">
+      <SectionHeading
+        title="博客"
+        subtitle="学习记录 · 踩坑笔记 · 项目复盘"
+        headingLevel="h1"
+      />
+
+      {posts.length > 0 ? (
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+          {posts.map((post) => (
+            <BlogCard post={post} />
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          icon="file-text"
+          title="还没有博客文章"
+          description="学习笔记和项目复盘会陆续发布到这里，敬请期待。"
+        />
+      )}
+    </div>
+  </section>
+</BaseLayout>

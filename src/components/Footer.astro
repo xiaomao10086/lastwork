@@ -1,0 +1,231 @@
+---
+import Icon from './Icon.astro';
+import { getNavigation, getOwnerInfo } from '../utils/site-config';
+
+const navigation = getNavigation();
+const owner = getOwnerInfo();
+
+const currentYear = new Date().getFullYear();
+
+// Determine if any social links are configured
+const hasSocialLinks = Boolean(
+  owner.github || owner.youtube || owner.bilibili || owner.x || owner.email
+);
+
+// Currently learning — static for Phase 1, future: CMS-driven
+const currentlyLearning = [
+  'AI Agent Development',
+  'Full-Stack TypeScript',
+  'UI/UX Design Systems',
+];
+
+// Set grid columns based on whether social links exist
+const gridCols = hasSocialLinks
+  ? 'lg:grid-cols-[1.4fr_1fr_1fr]'
+  : 'lg:grid-cols-[1.4fr_1fr]';
+---
+
+<footer
+  class="relative border-t border-[var(--color-border)] bg-[var(--color-bg-secondary)]"
+  aria-labelledby="footer-heading"
+>
+  <h2 id="footer-heading" class="sr-only">Footer</h2>
+
+  <!-- Top accent: subtle gradient bar — a quiet brand signal, not decoration -->
+  <div
+    class="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-px bg-gradient-to-r from-transparent via-[var(--color-primary)]/25 to-transparent"
+    aria-hidden="true"
+  ></div>
+
+  <div class="mx-auto max-w-[1152px] px-5 sm:px-8 py-14 lg:py-20">
+    <!-- ==========================================
+    Main content: asymmetric card layout
+    ========================================== -->
+    <div class={`grid grid-cols-1 ${gridCols} gap-5 lg:gap-7`}>
+
+      <!-- ==========================================
+      Card 1 — Brand identity + Currently Learning
+      Largest card, anchors the visual composition
+      ========================================== -->
+      <div
+        class="rounded-xl bg-[var(--color-bg-card)] border border-[var(--color-border)]
+          p-6 lg:p-8
+          transition-shadow duration-200 ease-out
+          hover:shadow-[var(--shadow-card-hover-soft)]"
+      >
+        <!-- Brand identity -->
+        <a
+          href="/"
+          class="inline-block text-xl font-bold text-[var(--color-text-heading)] hover:text-[var(--color-primary)] transition-colors duration-150 no-underline"
+        >
+          {owner.name}
+        </a>
+
+        <p class="mt-3 text-sm text-[var(--color-text-body)] leading-relaxed max-w-md">
+          Creative developer documenting the journey from zero to AI-powered full-stack development. Building in public, learning out loud.
+        </p>
+
+        <!-- Currently Learning -->
+        <div class="mt-7 pt-6 border-t border-[var(--color-border)]">
+          <div class="flex items-center gap-1.5 mb-3">
+            <Icon name="sparkles" size={14} class="text-[var(--color-primary)]" aria-hidden="true" />
+            <span class="text-xs font-semibold text-[var(--color-text-muted)] tracking-wide">
+              Currently Learning
+            </span>
+          </div>
+          <ul class="space-y-2" role="list">
+            {currentlyLearning.map((item) => (
+              <li class="flex items-center gap-2.5 text-sm text-[var(--color-text-body)]">
+                <span
+                  class="shrink-0 w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]/50"
+                  aria-hidden="true"
+                ></span>
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <!-- ==========================================
+      Card 2 — Navigation
+      Compact, two-column link list for quick scanning
+      ========================================== -->
+      <div
+        class="rounded-xl bg-[var(--color-bg-card)] border border-[var(--color-border)]
+          p-6 lg:p-8
+          transition-shadow duration-200 ease-out
+          hover:shadow-[var(--shadow-card-hover-soft)]"
+      >
+        <span class="text-xs font-semibold text-[var(--color-text-muted)] tracking-wide">
+          Navigate
+        </span>
+
+        <nav aria-label="Footer navigation" class="mt-4">
+          <ul class="grid grid-cols-2 gap-x-4 gap-y-2.5" role="list">
+            {navigation.map((item) => (
+              <li>
+                <a
+                  href={item.path}
+                  class="text-sm text-[var(--color-text-body)] hover:text-[var(--color-primary)] transition-colors duration-150 no-underline flex items-center gap-1 group/link"
+                >
+                  <span class="opacity-0 -translate-x-1 transition-opacity transition-transform duration-150 ease-out group-hover/link:opacity-100 group-hover/link:translate-x-0 text-[var(--color-primary)]" aria-hidden="true">
+                    <Icon name="arrow-right" size={12} />
+                  </span>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+
+      <!-- ==========================================
+      Card 3 — Connect (Social links)
+      Only rendered when at least one link is configured
+      ========================================== -->
+      {
+        hasSocialLinks && (
+          <div
+            class="rounded-xl bg-[var(--color-bg-card)] border border-[var(--color-border)]
+              p-6 lg:p-8
+              transition-shadow duration-200 ease-out
+              hover:shadow-[0_2px_8px_rgba(15,23,42,0.06),0_1px_2px_rgba(15,23,42,0.03)]
+              dark:hover:shadow-[0_2px_8px_rgba(15,23,42,0.2),0_1px_2px_rgba(15,23,42,0.1)]"
+          >
+            <span class="text-xs font-semibold text-[var(--color-text-muted)] tracking-wide">
+              Connect
+            </span>
+
+            <ul class="mt-4 space-y-2.5" role="list">
+              {owner.github && (
+                <li>
+                  <a
+                    href={owner.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center gap-2.5 text-sm text-[var(--color-text-body)] hover:text-[var(--color-primary)] transition-colors duration-150 no-underline group/link"
+                  >
+                    <Icon name="brand-github" size={16} class="shrink-0 text-[var(--color-text-muted)] group-hover/link:text-[var(--color-primary)] transition-colors duration-150" aria-hidden="true" />
+                    GitHub
+                    <Icon name="arrow-up-right" size={12} class="shrink-0 text-[var(--color-text-muted)]/40 group-hover/link:text-[var(--color-primary)]/60 transition-colors duration-150" aria-hidden="true" />
+                  </a>
+                </li>
+              )}
+              {owner.youtube && (
+                <li>
+                  <a
+                    href={owner.youtube}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center gap-2.5 text-sm text-[var(--color-text-body)] hover:text-[var(--color-primary)] transition-colors duration-150 no-underline group/link"
+                  >
+                    <Icon name="brand-youtube" size={16} class="shrink-0 text-[var(--color-text-muted)] group-hover/link:text-[var(--color-primary)] transition-colors duration-150" aria-hidden="true" />
+                    YouTube
+                    <Icon name="arrow-up-right" size={12} class="shrink-0 text-[var(--color-text-muted)]/40 group-hover/link:text-[var(--color-primary)]/60 transition-colors duration-150" aria-hidden="true" />
+                  </a>
+                </li>
+              )}
+              {owner.bilibili && (
+                <li>
+                  <a
+                    href={owner.bilibili}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center gap-2.5 text-sm text-[var(--color-text-body)] hover:text-[var(--color-primary)] transition-colors duration-150 no-underline group/link"
+                  >
+                    <Icon name="brand-bilibili" size={16} class="shrink-0 text-[var(--color-text-muted)] group-hover/link:text-[var(--color-primary)] transition-colors duration-150" aria-hidden="true" />
+                    Bilibili
+                    <Icon name="arrow-up-right" size={12} class="shrink-0 text-[var(--color-text-muted)]/40 group-hover/link:text-[var(--color-primary)]/60 transition-colors duration-150" aria-hidden="true" />
+                  </a>
+                </li>
+              )}
+              {owner.x && (
+                <li>
+                  <a
+                    href={owner.x}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center gap-2.5 text-sm text-[var(--color-text-body)] hover:text-[var(--color-primary)] transition-colors duration-150 no-underline group/link"
+                  >
+                    <Icon name="brand-x" size={16} class="shrink-0 text-[var(--color-text-muted)] group-hover/link:text-[var(--color-primary)] transition-colors duration-150" aria-hidden="true" />
+                    X
+                    <Icon name="arrow-up-right" size={12} class="shrink-0 text-[var(--color-text-muted)]/40 group-hover/link:text-[var(--color-primary)]/60 transition-colors duration-150" aria-hidden="true" />
+                  </a>
+                </li>
+              )}
+              {owner.email && (
+                <li>
+                  <a
+                    href={`mailto:${owner.email}`}
+                    class="flex items-center gap-2.5 text-sm text-[var(--color-text-body)] hover:text-[var(--color-primary)] transition-colors duration-150 no-underline group/link"
+                  >
+                    <Icon name="mail" size={16} class="shrink-0 text-[var(--color-text-muted)] group-hover/link:text-[var(--color-primary)] transition-colors duration-150" aria-hidden="true" />
+                    Email
+                    <Icon name="arrow-up-right" size={12} class="shrink-0 text-[var(--color-text-muted)]/40 group-hover/link:text-[var(--color-primary)]/60 transition-colors duration-150" aria-hidden="true" />
+                  </a>
+                </li>
+              )}
+            </ul>
+          </div>
+        )
+      }
+
+    </div>
+
+    <!-- ==========================================
+    Bottom bar — copyright + attribution
+    Clean, single-line, no decorative elements
+    ========================================== -->
+    <div class="mt-12 lg:mt-14 pt-6 border-t border-[var(--color-border)]">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p class="text-xs text-[var(--color-text-muted)]">
+          &copy; {currentYear} {owner.name}. Built with Astro.
+        </p>
+        <p class="text-xs text-[var(--color-text-muted)]">
+          持续学习，持续成长。
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>

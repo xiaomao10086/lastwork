@@ -1,0 +1,19 @@
+---
+/**
+ * StructuredData — Renders JSON-LD structured data for SEO.
+ *
+ * Supported types:
+ *   WebSite, Person, Blog, BlogPosting, CreativeWork, CollectionPage, BreadcrumbList
+ *
+ * Each page constructs its own schema.org object and passes it via the `data` prop.
+ * The component serializes it into a <script type="application/ld+json"> tag.
+ */
+
+export interface Props {
+  data: Record<string, unknown>;
+}
+
+const { data } = Astro.props;
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(data, null, 2)}></script>

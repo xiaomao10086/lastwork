@@ -1,0 +1,73 @@
+---
+import { getSEOConfig } from '../utils/site-config';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  keywords?: string;
+  ogImage?: string;
+  ogType?: string;
+  canonicalURL?: string;
+  publishedAt?: string;
+  updatedAt?: string;
+  noindex?: boolean;
+}
+
+const seo = getSEOConfig();
+
+const {
+  title = "Mark's Portfolio",
+  description = '记录从零开始学习 AI、编程、项目开发的全过程。',
+  keywords,
+  ogImage = '/assets/og-default.png',
+  ogType = 'website',
+  canonicalURL,
+  publishedAt,
+  updatedAt,
+  noindex = false,
+} = Astro.props;
+
+const defaultKeywords = seo.defaultKeywords ?? '';
+
+// Prepend the page title, append site name
+const siteTitle = title.includes("Mark's Portfolio") || title === "Mark's Portfolio"
+  ? title
+  : `${title} | Mark's Portfolio`;
+
+const canonical = canonicalURL ?? new URL(Astro.url.pathname, Astro.site ?? 'https://mark-portfolio.dev').href;
+
+// OG image: resolve relative paths to absolute
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : new URL(ogImage, Astro.site ?? 'https://mark-portfolio.dev').href;
+---
+
+<title>{siteTitle}</title>
+<meta name="description" content={description} />
+<meta name="keywords" content={keywords || defaultKeywords} />
+
+<!-- Robots -->
+<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
+
+<!-- Canonical -->
+<link rel="canonical" href={canonical} />
+
+<!-- Open Graph -->
+<meta property="og:title" content={siteTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content={ogType} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:url" content={canonical} />
+<meta property="og:site_name" content="Mark's Portfolio" />
+<meta property="og:locale" content={seo.locale} />
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={siteTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+{seo.twitterHandle && <meta name="twitter:creator" content={seo.twitterHandle} />}
+{seo.twitterHandle && <meta name="twitter:site" content={seo.twitterHandle} />}
+
+{publishedAt && <meta property="article:published_time" content={publishedAt} />}
+{updatedAt && <meta property="article:modified_time" content={updatedAt} />}
+
+<!-- Fonts are self-hosted via @fontsource — no external CDN dependency -->

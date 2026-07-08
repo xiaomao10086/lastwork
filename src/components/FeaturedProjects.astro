@@ -1,0 +1,48 @@
+---
+import Icon from './Icon.astro';
+import ProjectCard from './ProjectCard.astro';
+import SectionHeading from './SectionHeading.astro';
+import Button from './Button.astro';
+import EmptyState from './EmptyState.astro';
+import type { CollectionEntry } from 'astro:content';
+
+export interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+
+const { projects } = Astro.props;
+---
+
+<section class="section">
+  <div class="container-page">
+    <SectionHeading
+      title="精选作品"
+      subtitle="记录从想法到实现的完整过程"
+    />
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 reveal-stagger">
+      {projects.slice(0, 6).map((project, i) => (
+        <div class="reveal" style={`--reveal-i: ${i}`}>
+          <ProjectCard project={project} />
+        </div>
+      ))}
+    </div>
+
+    {projects.length === 0 && (
+      <EmptyState
+        icon="code"
+        title="还没有作品"
+        description="正在努力学习中，项目作品会陆续更新到这里。"
+      />
+    )}
+
+    {projects.length > 6 && (
+      <div class="mt-10 text-center">
+        <Button href="/portfolio" variant="secondary">
+          查看全部作品
+          <Icon name="arrow-right" size={16} />
+        </Button>
+      </div>
+    )}
+  </div>
+</section>

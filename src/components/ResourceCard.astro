@@ -1,0 +1,47 @@
+---
+import Icon from './Icon.astro';
+
+export interface Props {
+  name: string;
+  description?: string;
+  link?: string;
+  tag?: string;
+}
+
+const { name, description, link, tag } = Astro.props;
+
+const CardTag = link ? 'a' : 'div';
+---
+
+<CardTag
+  {...(link ? {
+    href: link,
+    target: '_blank',
+    rel: 'noopener noreferrer',
+  } : {})}
+  class:list={[
+    'block rounded-xl p-4 lg:p-5 no-underline transition-shadow transition-transform duration-200 ease-out',
+    'bg-[var(--color-bg-card)] border border-[var(--color-border)]',
+    'hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)]',
+    link ? 'group focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2' : '',
+  ]}
+>
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <span class="text-base font-semibold text-[var(--color-text-heading)] group-hover:text-[var(--color-primary)] transition-colors duration-150">
+        {name}
+        {link && (
+          <Icon name="external-link" size={14} class="inline-block -mt-0.5 ml-1 text-[var(--color-text-muted)]" aria-hidden="true" />
+        )}
+      </span>
+      {description && (
+        <p class="mt-1 text-sm text-[var(--color-text-muted)] leading-relaxed">{description}</p>
+      )}
+    </div>
+    {tag && (
+      <span class="shrink-0 px-2 py-0.5 text-xs rounded-full bg-[var(--color-bg-secondary)] text-[var(--color-text-muted)] border border-[var(--color-border)] whitespace-nowrap">
+        {tag}
+      </span>
+    )}
+  </div>
+</CardTag>

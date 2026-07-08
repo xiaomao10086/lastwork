@@ -1,0 +1,57 @@
+{
+  "siteName": "Mark Personal Portfolio",
+  "siteType": "Personal Portfolio + Blog + Media Website",
+  "seo": {
+    "defaultKeywords": "Mark,AI编程,编程学习,个人作品集,博客,前端开发,Python,全栈,学习记录,AI Agent,项目开发",
+    "twitterHandle": "",
+    "locale": "zh_CN"
+  },
+  "owner": {
+    "name": "Mark",
+    "headline": "一个正在学习 AI 编程的学生",
+    "description": "记录从零开始学习 AI、编程、项目开发的全过程。",
+    "avatar": "/assets/avatar-placeholder.png",
+    "email": "",
+    "github": "",
+    "youtube": "",
+    "bilibili": "",
+    "x": ""
+  },
+  "navigation": [
+    { "label": "首页", "path": "/" },
+    { "label": "作品", "path": "/portfolio" },
+    { "label": "博客", "path": "/blog" },
+    { "label": "视频", "path": "/videos" },
+    { "label": "路线", "path": "/roadmap" },
+    { "label": "资源", "path": "/resources" },
+    { "label": "关于", "path": "/about" },
+    { "label": "联系", "path": "/contact" }
+  ],
+  "homeSections": [
+    "hero",
+    "recent-updates",
+    "featured-projects",
+    "skills",
+    "learning-roadmap"
+  ],
+  "mvp": {
+    "enabledFeatures": [
+      "landing-page",
+      "portfolio-list",
+      "project-detail",
+      "blog-list",
+      "blog-detail",
+      "video-list-placeholder",
+      "about-page",
+      "contact-links"
+    ],
+    "deferredFeatures": [
+      "admin-dashboard",
+      "comments",
+      "likes",
+      "site-search",
+      "analytics",
+      "ai-assistant"
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ResourceGroup from '../components/ResourceGroup.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+
+const resourceGroups = [
+  {
+    title: '开发工具',
+    items: [
+      { name: 'VS Code', description: '强大的代码编辑器，丰富的插件生态', link: 'https://code.visualstudio.com/' },
+      { name: 'Git', description: '分布式版本控制系统', link: 'https://git-scm.com/' },
+      { name: 'GitHub', description: '代码托管和协作平台', link: 'https://github.com/' },
+      { name: 'Chrome DevTools', description: '浏览器内置开发者工具', link: 'https://developer.chrome.com/docs/devtools/' },
+    ],
+  },
+  {
+    title: 'AI 工具',
+    items: [
+      { name: 'ChatGPT', description: 'OpenAI 的对话式 AI 助手', link: 'https://chat.openai.com/' },
+      { name: 'Claude', description: 'Anthropic 的 AI 助手，擅长代码和长文本', link: 'https://claude.ai/' },
+      { name: 'DeepSeek', description: '国产大语言模型，代码能力强', link: 'https://chat.deepseek.com/' },
+      { name: 'Cursor', description: 'AI 驱动的代码编辑器', link: 'https://cursor.sh/' },
+    ],
+  },
+  {
+    title: '部署工具',
+    items: [
+      { name: 'Vercel', description: '前端和静态网站部署平台', link: 'https://vercel.com/' },
+      { name: 'Netlify', description: '现代化网站部署与托管', link: 'https://www.netlify.com/' },
+      { name: 'Cloudflare Pages', description: '快速的静态网站托管', link: 'https://pages.cloudflare.com/' },
+    ],
+  },
+  {
+    title: '学习资源',
+    items: [
+      { name: 'MDN Web Docs', description: 'Mozilla 开发者网络，Web 开发权威文档', link: 'https://developer.mozilla.org/' },
+      { name: 'freeCodeCamp', description: '免费的编程学习平台', link: 'https://www.freecodecamp.org/' },
+      { name: 'GitHub Docs', description: 'GitHub 官方文档', link: 'https://docs.github.com/' },
+    ],
+  },
+  {
+    title: '书籍推荐',
+    items: [
+      { name: '《JavaScript 高级程序设计》', description: '深入理解 JavaScript 核心概念' },
+      { name: '《CSS 权威指南》', description: '系统学习 CSS 布局与样式' },
+      { name: '《代码整洁之道》', description: '编写可维护的代码' },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="资源分享"
+  description="Mark 整理的常用开发工具、AI 工具、部署平台、学习资源和书籍推荐。持续更新中。"
+  keywords="编程资源,开发工具,AI工具,学习资源,书籍推荐,VS Code,GitHub,部署平台,编程学习"
+>
+  <section class="section pt-28 lg:pt-36">
+    <div class="container-page">
+      <SectionHeading
+        title="资源分享"
+        subtitle="沉淀常用工具和学习资源，持续更新"
+        headingLevel="h1"
+      />
+
+      <div class="max-w-5xl mx-auto">
+        {resourceGroups.map((group) => (
+          <ResourceGroup title={group.title} items={group.items} />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

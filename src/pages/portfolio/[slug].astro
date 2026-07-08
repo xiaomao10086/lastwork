@@ -1,0 +1,182 @@
+---
+import Icon from '../../components/Icon.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Tag from '../../components/Tag.astro';
+import Button from '../../components/Button.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const project_list = await getCollection('projects');
+  return project_list.map((project) => ({
+    params: { slug: (project.id.split('/').pop() || project.id).replace(/\.md$/, '') },
+  }));
+}
+
+const { slug } = Astro.params;
+const projects = await getCollection('projects');
+const project = projects.find(p => (p.id.split('/').pop() || p.id).replace(/\.md$/, '') === slug);
+
+if (!project) {
+  Astro.response.status = 404;
+}
+
+const data = project?.data;
+const Content = project ? (await project.render()).Content : null;
+
+const statusLabels: Record<string, { label: string; variant: 'planned' | 'in-progress' | 'completed' }> = {
+  'planning': { label: '计划中', variant: 'planned' },
+  'in-progress': { label: '进行中', variant: 'in-progress' },
+  'completed': { label: '已完成', variant: 'completed' },
+};
+
+const status = data ? (statusLabels[data.status] ?? statusLabels['planning']) : statusLabels['planning'];
+
+function formatDate(dateVal: Date | string): string {
+  try {
+    return new Date(dateVal).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+  } catch {
+    return String(dateVal);
+  }
+}
+
+// Convert Date to ISO string for SEO meta tags
+const publishedISO = data?.createdAt instanceof Date ? data.createdAt.toISOString() : data?.createdAt ? String(data.createdAt) : undefined;
+const updatedISO = data?.updatedAt instanceof Date ? data.updatedAt.toISOString() : data?.updatedAt ? String(data.updatedAt) : undefined;
+
+// JSON-LD: CreativeWork (SoftwareSourceCode) + BreadcrumbList
+const siteUrl = Astro.site?.href ?? 'https://mark-portfolio.dev';
+const structuredData = data ? {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CreativeWork',
+      '@id': `${siteUrl}/portfolio/${slug}#creativework`,
+      name: data.title,
+      description: data.summary,
+      dateCreated: publishedISO,
+      dateModified: updatedISO,
+      author: {
+        '@type': 'Person',
+        name: 'Mark',
+        url: siteUrl,
+      },
+      url: `${siteUrl}/portfolio/${slug}`,
+      inLanguage: 'zh-CN',
+      about: data.techStack?.length ? data.techStack.join(', ') : undefined,
+      ...(data.githubUrl ? { codeRepository: data.githubUrl } : {}),
+      ...(data.demoUrl ? { url: `${siteUrl}/portfolio/${slug}` } : {}),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首页', item: siteUrl },
+        { '@type': 'ListItem', position: 2, name: '作品集', item: `${siteUrl}/portfolio` },
+        { '@type': 'ListItem', position: 3, name: data.title },
+      ],
+    },
+  ],
+} : undefined;
+
+const pageKeywords = data ? `Mark作品,${data.techStack?.join(',') ?? ''},${data.status},编程项目,个人项目` : undefined;
+---
+
+<BaseLayout
+  title={data?.title ?? '作品未找到'}
+  description={data?.summary ?? '抱歉，您查找的作品不存在。'}
+  keywords={pageKeywords}
+  ogType="article"
+  publishedAt={publishedISO}
+  updatedAt={updatedISO}
+  structuredData={structuredData}
+>
+  {project ? (
+    <article class="section pt-28 lg:pt-36">
+      <div class="container-page">
+        <div class="max-w-4xl mx-auto">
+          <!-- Header -->
+          <header class="mb-10">
+            <div class="flex items-center gap-3 mb-4">
+              <Tag variant={status.variant}>{status.label}</Tag>
+              <span class="text-sm text-[var(--color-text-muted)]">
+                创建于 {formatDate(data.createdAt)}
+              </span>
+              {data.updatedAt && String(data.updatedAt) !== String(data.createdAt) && (
+                <span class="text-sm text-[var(--color-text-muted)]">
+                  · 更新于 {formatDate(data.updatedAt)}
+                </span>
+              )}
+            </div>
+
+            <h1 class="text-3xl lg:text-4xl font-bold text-[var(--color-text-heading)] leading-tight mb-4">
+              {data.title}
+            </h1>
+
+            <p class="text-lg text-[var(--color-text-muted)] leading-relaxed">
+              {data.summary}
+            </p>
+          </header>
+
+          <!-- Tech Stack -->
+          <div class="flex flex-wrap gap-2 mb-10">
+            {data.techStack.map((tech: string) => (
+              <span class="px-3 py-1 text-sm rounded-lg bg-[var(--color-primary)]/8 text-[var(--color-primary)] border border-[var(--color-primary)]/15 font-medium">
+                {tech}
+              </span>
+            ))}
+          </div>
+
+          <!-- External Links -->
+          <div class="flex flex-wrap gap-3 mb-12 pb-10 border-b border-[var(--color-border)]">
+            {data.githubUrl && (
+              <Button href={data.githubUrl} variant="secondary" size="sm" external={true}>
+                <Icon name="brand-github" size={16} />
+                GitHub
+              </Button>
+            )}
+            {data.demoUrl && (
+              <Button href={data.demoUrl} variant="primary" size="sm" external={true}>
+                <Icon name="external-link" size={16} />
+                在线体验
+              </Button>
+            )}
+            {data.videoUrl && (
+              <Button href={data.videoUrl} variant="ghost" size="sm" external={true}>
+                <Icon name="play" size={16} />
+                演示视频
+              </Button>
+            )}
+          </div>
+
+          <!-- Content -->
+          <div class="prose max-w-none">
+            <Content />
+          </div>
+
+          <!-- Back -->
+          <div class="mt-16 pt-10 border-t border-[var(--color-border)]">
+            <a
+              href="/portfolio"
+              class="inline-flex items-center gap-2 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-colors duration-150 no-underline"
+            >
+              <Icon name="arrow-left" size={16} />
+              返回作品列表
+            </a>
+          </div>
+        </div>
+      </div>
+    </article>
+  ) : (
+    <section class="section pt-28 lg:pt-36 min-h-[60vh] flex items-center">
+      <div class="container-page">
+        <EmptyState
+          variant="empty"
+          icon="code"
+          title="作品未找到"
+          description="您查找的项目作品可能已被移除，或链接地址有误。"
+          action={{ label: '浏览作品', href: '/portfolio' }}
+        />
+      </div>
+    </section>
+  )}
+</BaseLayout>

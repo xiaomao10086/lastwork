@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+
+export interface Props {
+  title: string;
+  description?: string;
+  status?: 'completed' | 'in-progress' | 'planned';
+  link?: string;
+  date?: string;
+}
+
+const { title, description, status = 'planned', link, date } = Astro.props;
+
+const dotClasses = {
+  completed: 'bg-[var(--color-accent)] border-[var(--color-accent)]',
+  'in-progress': 'bg-[var(--color-primary)] border-[var(--color-primary)]',
+  planned: 'bg-[var(--color-bg-card)] border-[var(--color-border)]',
+};
+
+const titleClasses = {
+  completed: 'text-[var(--color-text-heading)]',
+  'in-progress': 'text-[var(--color-primary)] font-semibold',
+  planned: 'text-[var(--color-text-muted)]',
+};
+---
+
+<div class="relative reveal" role="listitem">
+  <!-- Dot on the line -->
+  <div class={`absolute left-[-27px] sm:left-[-31px] top-1.5 w-3.5 h-3.5 rounded-full border-2 ${dotClasses[status]} z-10 transition-colors duration-150`}>
+    {status === 'completed' && (
+      <Icon name="check" size={14} stroke={3} class="text-white" />
+    )}
+    {status === 'in-progress' && (
+      <span class="absolute inset-0 rounded-full bg-[var(--color-primary)]/30 motion-safe:animate-ping" aria-hidden="true"></span>
+    )}
+  </div>
+
+  <div>
+    <div class="flex items-center gap-2 flex-wrap">
+      {link ? (
+        <a href={link} class={`text-base ${titleClasses[status]} hover:text-[var(--color-primary)] transition-colors duration-150 no-underline`}>
+          {title}
+        </a>
+      ) : (
+        <span class={`text-base ${titleClasses[status]}`}>{title}</span>
+      )}
+      {date && (
+        <span class="text-xs text-[var(--color-text-muted)]">{date}</span>
+      )}
+    </div>
+    {description && (
+      <p class="mt-1 text-sm text-[var(--color-text-muted)] leading-relaxed">{description}</p>
+    )}
+  </div>
+</div>

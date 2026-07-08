@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import RecentUpdates from '../components/RecentUpdates.astro';
+import FeaturedProjects from '../components/FeaturedProjects.astro';
+import SkillsSection from '../components/SkillsSection.astro';
+import RoadmapPreview from '../components/RoadmapPreview.astro';
+import Button from '../components/Button.astro';
+import { getOwnerInfo } from '../utils/site-config';
+import { getCollection } from 'astro:content';
+
+const owner = getOwnerInfo();
+
+// Get latest blog and project for recent updates
+const blogs = await getCollection('blog');
+const projects = await getCollection('projects');
+
+const latestBlog = blogs.length > 0 ? blogs[0] : null;
+const latestProject = projects.length > 0 ? projects[0] : null;
+
+// JSON-LD: WebSite + Person
+const siteUrl = Astro.site?.href ?? 'https://mark-portfolio.dev';
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}#website`,
+      url: siteUrl,
+      name: "Mark's Portfolio",
+      description: owner.description,
+      inLanguage: 'zh-CN',
+    },
+    {
+      '@type': 'Person',
+      '@id': `${siteUrl}#person`,
+      name: owner.name,
+      description: owner.description,
+      url: siteUrl,
+      jobTitle: owner.headline,
+      sameAs: [
+        owner.github,
+        owner.youtube,
+        owner.bilibili,
+        owner.x,
+      ].filter(Boolean),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Mark's Portfolio"
+  description="记录从零开始学习 AI、编程、项目开发的全过程。"
+  keywords="Mark,AI编程,编程学习,个人作品集,前端开发,Python,全栈开发,学习记录,技术博客"
+  structuredData={structuredData}
+>
+  <Hero
+    name={owner.name}
+    headline={owner.headline}
+    description={owner.description}
+  />
+
+  <RecentUpdates
+    latestBlog={latestBlog}
+    latestProject={latestProject}
+  />
+
+  <FeaturedProjects projects={projects} />
+
+  <SkillsSection />
+
+  {/*
+    Note: Only show roadmap preview since there are no video entries yet.
+    Video section will be added in Phase 2 when real content exists.
+  */}
+  <RoadmapPreview />
+
+  <!-- Contact CTA -->
+  <section class="section bg-[var(--color-bg-secondary)]">
+    <div class="container-page text-center reveal">
+      <h2 class="text-2xl lg:text-[1.75rem] font-bold text-[var(--color-text-heading)] mb-3">
+        保持联系
+      </h2>
+      <p class="text-[var(--color-text-muted)] text-lg max-w-lg mx-auto mb-8">
+        欢迎通过以下方式联系我，一起学习，一起成长。
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <Button href="/contact" variant="primary">
+          联系方式
+        </Button>
+        <Button href="/about" variant="secondary">
+          了解更多
+        </Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

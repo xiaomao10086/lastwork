@@ -1,0 +1,25 @@
+---
+export interface Props {
+  title: string;
+  subtitle?: string;
+  align?: 'left' | 'center';
+  /** Heading level: 'h1' for page titles, 'h2' for section headings (default) */
+  headingLevel?: 'h1' | 'h2';
+}
+
+const { title, subtitle, align = 'center', headingLevel = 'h2' } = Astro.props;
+
+const alignClasses = align === 'center' ? 'text-center' : 'text-left';
+const HeadingTag = headingLevel;
+---
+
+<div class:list={['mb-10 lg:mb-14 reveal', alignClasses]}>
+  <HeadingTag class="text-2xl lg:text-[1.75rem] font-bold text-[var(--color-text-heading)]">
+    {title}
+  </HeadingTag>
+  {subtitle && (
+    <p class:list={['mt-3 text-[var(--color-text-muted)] text-base lg:text-lg max-w-2xl', align === 'center' ? 'mx-auto' : '']}>
+      {subtitle}
+    </p>
+  )}
+</div>

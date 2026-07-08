@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Timeline from '../components/Timeline.astro';
+import TimelineItem from '../components/TimelineItem.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+
+const phases = [
+  {
+    year: 'Web 基础',
+    items: [
+      { title: 'HTML', status: 'completed' as const, description: '语义化标签、表单、可访问性' },
+      { title: 'CSS', status: 'completed' as const, description: '布局、Flexbox、Grid、响应式设计' },
+      { title: 'JavaScript', status: 'completed' as const, description: 'ES6+、DOM、异步、模块化' },
+    ],
+  },
+  {
+    year: '编程语言',
+    items: [
+      { title: 'Python', status: 'completed' as const, description: '基础语法、脚本编写、数据处理' },
+      { title: 'Java', status: 'planned' as const, description: '面向对象、Spring Boot' },
+    ],
+  },
+  {
+    year: '前端框架',
+    items: [
+      { title: 'Vue', status: 'in-progress' as const, description: '组件化、状态管理、路由' },
+      { title: 'React', status: 'planned' as const, description: 'Hooks、状态管理、Next.js' },
+    ],
+  },
+  {
+    year: '后端开发',
+    items: [
+      { title: 'Node.js', status: 'in-progress' as const, description: 'Express、数据库操作、API 设计' },
+      { title: 'Spring Boot', status: 'planned' as const, description: 'RESTful API、数据库、安全' },
+      { title: 'FastAPI', status: 'planned' as const, description: 'Python 后端、异步、自动文档' },
+    ],
+  },
+  {
+    year: '数据库',
+    items: [
+      { title: 'MySQL', status: 'in-progress' as const, description: 'SQL、索引、优化' },
+      { title: 'PostgreSQL', status: 'planned' as const, description: '高级查询、扩展' },
+      { title: 'Redis', status: 'planned' as const, description: '缓存、会话、消息队列' },
+    ],
+  },
+  {
+    year: '工程能力',
+    items: [
+      { title: 'Git', status: 'completed' as const, description: '分支管理、协作流程' },
+      { title: 'Linux', status: 'in-progress' as const, description: '常用命令、Shell 脚本' },
+      { title: 'Docker', status: 'planned' as const, description: '容器化、镜像构建、编排' },
+      { title: '部署', status: 'planned' as const, description: 'CI/CD、云平台部署' },
+    ],
+  },
+  {
+    year: 'AI Coding',
+    items: [
+      { title: 'Prompt Engineering', status: 'in-progress' as const, description: '提示词设计、优化策略' },
+      { title: 'AI 辅助开发', status: 'in-progress' as const, description: '使用 AI 工具加速开发' },
+      { title: 'AI Agent', status: 'planned' as const, description: 'Agent 架构、工具调用' },
+      { title: 'LLM 应用', status: 'planned' as const, description: 'RAG、微调、AI 搜索' },
+    ],
+  },
+];
+
+---
+
+<BaseLayout
+  title="学习路线"
+  description="Mark 的编程学习路线图 — 从 Web 基础到 AI Coding，涵盖前端、后端、数据库、工程化和 AI 开发。"
+  keywords="学习路线,编程学习路线,前端学习,后端学习,Python,JavaScript,AI编程,Web开发,全栈路线图"
+>
+  <section class="section pt-28 lg:pt-36">
+    <div class="container-page">
+      <SectionHeading
+        title="学习路线"
+        subtitle="从 Web 基础到 AI Coding 的成长路线图"
+        headingLevel="h1"
+      />
+
+      <div class="flex flex-wrap justify-center gap-4 mb-12">
+        <div class="flex items-center gap-1.5 text-sm text-[var(--color-text-muted)]">
+          <span class="w-3 h-3 rounded-full bg-[var(--color-accent)] inline-block"></span>
+          已完成
+        </div>
+        <div class="flex items-center gap-1.5 text-sm text-[var(--color-text-muted)]">
+          <span class="w-3 h-3 rounded-full bg-[var(--color-primary)] inline-block"></span>
+          学习中
+        </div>
+        <div class="flex items-center gap-1.5 text-sm text-[var(--color-text-muted)]">
+          <span class="w-3 h-3 rounded-full bg-[var(--color-bg-card)] border-2 border-[var(--color-border)] inline-block"></span>
+          计划中
+        </div>
+      </div>
+
+      <div class="max-w-2xl mx-auto space-y-14">
+        {phases.map((phase) => (
+          <div>
+            <div class="flex items-center gap-3 mb-4">
+              <h3 class="text-lg font-semibold text-[var(--color-text-heading)]">{phase.year}</h3>
+              <div class="flex-1 h-px bg-[var(--color-border)]"></div>
+            </div>
+            <Timeline>
+              {phase.items.map((item) => (
+                <TimelineItem
+                  title={item.title}
+                  description={item.description}
+                  status={item.status}
+                />
+              ))}
+            </Timeline>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

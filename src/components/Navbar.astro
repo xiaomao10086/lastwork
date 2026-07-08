@@ -1,0 +1,183 @@
+---
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { getNavigation, isPathActive } from '../utils/site-config';
+
+const navigation = getNavigation();
+const currentPath = Astro.url.pathname;
+---
+
+<nav
+  id="navbar"
+  class="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+  style="view-transition-name: navbar"
+>
+  <div class="mx-auto max-w-[1152px] px-5 sm:px-8">
+    <div class="flex items-center justify-between h-16">
+      <!-- Logo -->
+      <a
+        href="/"
+        class="text-lg font-bold text-[var(--color-text-heading)] hover:text-[var(--color-primary)] transition-colors duration-150 no-underline"
+        aria-label="Mark's Portfolio - Home"
+      >
+        Mark
+      </a>
+
+      <!-- Desktop nav links -->
+      <div class="hidden md:flex items-center gap-1">
+        {navigation.map((item) => {
+          const isActive = isPathActive(currentPath, item.path);
+          return (
+            <a
+              href={item.path}
+              class={`px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-150 no-underline
+                ${isActive
+                  ? 'text-[var(--color-primary)] bg-[var(--color-primary)]/8'
+                  : 'text-[var(--color-text-body)] hover:text-[var(--color-text-heading)] hover:bg-[var(--color-bg-secondary)]'
+                }`}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          );
+        })}
+      </div>
+
+      <!-- Right side: theme toggle + mobile menu button -->
+      <div class="flex items-center gap-2">
+        <ThemeToggle />
+
+        <!-- Mobile hamburger -->
+        <button
+          id="mobile-menu-btn"
+          class="md:hidden flex items-center justify-center w-11 h-11 rounded-lg transition-colors duration-150
+            hover:bg-[var(--color-border)] focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
+          aria-label="Toggle menu"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          <span id="menu-icon-open">
+            <Icon name="menu" size={20} class="text-[var(--color-text-body)]" />
+          </span>
+          <span id="menu-icon-close" class="hidden">
+            <Icon name="x" size={20} class="text-[var(--color-text-body)]" />
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div
+    id="mobile-menu"
+    class="hidden md:hidden border-t border-[var(--color-border)] bg-[var(--color-bg-page)]/95 backdrop-blur-xl
+      transition-all duration-300 ease-out"
+  >
+    <div class="px-5 py-4 space-y-1">
+      {navigation.map((item) => {
+        const isActive = isPathActive(currentPath, item.path);
+        return (
+          <a
+            href={item.path}
+            class={`block px-4 py-3 rounded-lg text-base font-medium transition-colors duration-150 no-underline
+              ${isActive
+                ? 'text-[var(--color-primary)] bg-[var(--color-primary)]/8'
+                : 'text-[var(--color-text-body)] hover:text-[var(--color-text-heading)] hover:bg-[var(--color-bg-secondary)]'
+              }`}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </div>
+  </div>
+</nav>
+
+<script>
+  const navbar = document.getElementById('navbar');
+  const sentinel = document.getElementById('nav-sentinel');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const menuBtn = document.getElementById('mobile-menu-btn');
+  const iconOpen = document.getElementById('menu-icon-open');
+  const iconClose = document.getElementById('menu-icon-close');
+
+  // Scroll effect via IntersectionObserver (no scroll event — per taste-skill 5.D)
+  if (navbar && sentinel) {
+    const STYLE_SCROLLED = {
+      backgroundColor: 'var(--color-bg-page)',
+      backdropFilter: 'blur(12px)',
+      WebkitBackdropFilter: 'blur(12px)',
+      borderBottom: '1px solid var(--color-border)',
+    };
+    const STYLE_TOP = {
+      backgroundColor: 'color-mix(in srgb, var(--color-bg-page) 75%, transparent)',
+      backdropFilter: 'blur(12px)',
+      WebkitBackdropFilter: 'blur(12px)',
+      borderBottom: '1px solid transparent',
+    };
+
+    const isDark = () => document.documentElement.classList.contains('dark');
+
+    function applyScrolled(scrolled: boolean) {
+      // TS: navbar is guarded by the outer `if` but the guard is not visible inside this closure
+      const el = navbar!;
+      const styles = scrolled ? STYLE_SCROLLED : STYLE_TOP;
+      Object.assign(el.style, styles);
+      if (scrolled) {
+        el.style.boxShadow = isDark()
+          ? '0 1px 3px rgba(15,23,42,0.2)'
+          : '0 1px 3px rgba(15,23,42,0.06)';
+      } else {
+        el.style.boxShadow = 'none';
+      }
+    }
+
+    // Track scroll state from IntersectionObserver (single source of truth)
+    let isScrolled = false;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isScrolled = !entry.isIntersecting;
+        applyScrolled(isScrolled);
+      },
+      { rootMargin: '-10px 0px 0px 0px' }
+    );
+    observer.observe(sentinel);
+
+    // Re-apply shadow tint when theme changes (dark mode toggle updates class)
+    // Uses the stored observer state — no window.scrollY read needed
+    new MutationObserver(() => {
+      if (!sentinel) return;
+      applyScrolled(isScrolled);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // Mobile menu toggle
+  menuBtn?.addEventListener('click', () => {
+    const isOpen = mobileMenu?.classList.toggle('hidden');
+    const expanded = !isOpen;
+    menuBtn.setAttribute('aria-expanded', String(expanded));
+    iconOpen?.classList.toggle('hidden', expanded);
+    iconClose?.classList.toggle('hidden', !expanded);
+  });
+
+  // Close mobile menu on route change (Astro page transitions)
+  document.addEventListener('astro:page-load', () => {
+    mobileMenu?.classList.add('hidden');
+    iconOpen?.classList.remove('hidden');
+    iconClose?.classList.add('hidden');
+    menuBtn?.setAttribute('aria-expanded', 'false');
+  });
+
+  // Close mobile menu on Escape key (WCAG 2.1.2)
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mobileMenu && !mobileMenu.classList.contains('hidden')) {
+      mobileMenu.classList.add('hidden');
+      iconOpen?.classList.remove('hidden');
+      iconClose?.classList.add('hidden');
+      menuBtn?.setAttribute('aria-expanded', 'false');
+      menuBtn?.focus();
+    }
+  });
+</script>

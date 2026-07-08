@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EFF6FF"/>
+    </linearGradient>
+    <linearGradient id="mark-grad" x1="180" y1="120" x2="540" y2="510" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <!-- Decorative accent circles -->
+    <radialGradient id="glow-1" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-2" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bg-grad)"/>
+
+  <!-- Decorative soft glow circles -->
+  <circle cx="900" cy="150" r="280" fill="url(#glow-1)"/>
+  <circle cx="300" cy="480" r="220" fill="url(#glow-2)"/>
+
+  <!-- Brand Mark — geometric M -->
+  <g transform="translate(180, 120)">
+    <!-- Accent glow behind mark -->
+    <circle cx="150" cy="195" r="160" fill="url(#glow-1)" opacity="0.6"/>
+
+    <!-- Left pillar -->
+    <rect x="0" y="15" width="68" height="250" rx="34" fill="url(#mark-grad)"/>
+
+    <!-- Right pillar -->
+    <rect x="232" y="15" width="68" height="250" rx="34" fill="url(#mark-grad)"/>
+
+    <!-- Left diagonal of V -->
+    <path d="M68 75 L 150 250 L 150 330" stroke="url(#mark-grad)" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+    <!-- Right diagonal of V -->
+    <path d="M232 75 L 150 250 L 150 330" stroke="url(#mark-grad)" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+
+  <!-- Typography -->
+  <text x="560" y="260" font-family="Inter, 'Noto Sans SC', system-ui, sans-serif" font-weight="700" font-size="72" fill="#111827" letter-spacing="-0.02em">Mark's Portfolio</text>
+
+  <text x="560" y="330" font-family="Inter, 'Noto Sans SC', system-ui, sans-serif" font-weight="400" font-size="28" fill="#6B7280" letter-spacing="-0.01em">记录从零开始学习 AI、编程、项目开发的全过程。</text>
+
+  <!-- Thin decorative line -->
+  <line x1="560" y1="370" x2="800" y2="370" stroke="#3B82F6" stroke-width="2" stroke-opacity="0.3" stroke-linecap="round"/>
+
+  <!-- URL -->
+  <text x="560" y="415" font-family="'JetBrains Mono', 'Fira Code', monospace" font-weight="400" font-size="18" fill="#9CA3AF">mark-portfolio.dev</text>
+</svg>

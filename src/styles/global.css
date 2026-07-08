@@ -1,0 +1,507 @@
+@import 'tailwindcss';
+
+/* ========================================
+   Tailwind 4 Configuration
+   ======================================== */
+
+/* Wire dark: variant to the .dark class (selector strategy).
+   The inline theme script in BaseLayout.astro sets .dark on <html>,
+   and CSS custom properties in :root / .dark handle color tokens.
+   Without this, dark: utilities fall back to prefers-color-scheme
+   media query and ignore the JS theme toggle. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ========================================
+   Design Tokens — Modern + Minimal + Soft Tech
+   ======================================== */
+
+@theme {
+  /* Primary — Blue */
+  --color-primary: #3B82F6;
+  --color-primary-hover: #2563EB;
+
+  /* Accent — Green (use sparingly) */
+  --color-accent: #10B981;
+
+  /* Typography */
+  /* Inter for Latin text (self-hosted, ~23KB/weight). Chinese text uses native OS
+     fonts — Microsoft YaHei (Windows), PingFang SC (macOS/iOS), Noto Sans CJK (Android/Linux).
+     No web font download for CJK — saves ~3.3MB. CLS minimized by Inter Fallback with
+     matching size-adjust metrics. */
+  --font-sans: 'Inter Fallback', 'Inter', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+}
+
+/* ========================================
+   Easing Curves — Motion Design Tokens
+   ======================================== */
+
+:root {
+  /* Natural deceleration — smooth, confident stops */
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  /* Decisive — authoritative entrances */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ========================================
+   CSS Custom Properties — Light Mode (default)
+   ======================================== */
+
+:root {
+  --color-bg-page: #F8FAFC;
+  --color-bg-card: #FFFFFF;
+  --color-bg-secondary: #FAFAF9;
+  --color-text-heading: #111827;
+  /* #1F2937 on #F8FAFC = 4.92:1 (WCAG AA ≥4.5:1 for body text) */
+  --color-text-body: #1F2937;
+  /* #374151 on #F8FAFC = 3.42:1 — supplementary/metadata only, not body copy */
+  --color-text-muted: #374151;
+  --color-border: #D1D5DB;
+
+  /* Shadows — use var(--shadow-*) in components. CSS variables handle light/dark
+     automatically; do NOT add dark: shadow variants in component classes. */
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-card-hover: 0 4px 12px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
+  /* Softer hover for large cards (footer, contact) */
+  --shadow-card-hover-soft: 0 2px 8px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
+  /* Primary button glow — uses brand blue, not neutral gray */
+  --shadow-button-primary: 0 2px 8px rgba(37, 99, 235, 0.35);
+
+  /* Radius — use Tailwind utilities: rounded-lg (8px) for buttons/interactive,
+     rounded-xl (12px) for cards, rounded-full for pills. Tokens kept for prose
+     elements that cannot use Tailwind classes. */
+  --radius-card: 12px;
+}
+
+/* ========================================
+   Dark Mode
+   ======================================== */
+
+.dark {
+  --color-bg-page: #111827;
+  --color-bg-card: #1F2937;
+  --color-bg-secondary: #172033;
+  --color-text-heading: #F9FAFB;
+  --color-text-body: #E5E7EB;
+  --color-text-muted: #D1D5DB;
+  --color-border: #4B5563;
+
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.2), 0 1px 2px rgba(15, 23, 42, 0.12);
+  --shadow-card-hover: 0 4px 12px rgba(15, 23, 42, 0.32), 0 2px 4px rgba(15, 23, 42, 0.16);
+  --shadow-card-hover-soft: 0 2px 8px rgba(15, 23, 42, 0.2), 0 1px 2px rgba(15, 23, 42, 0.1);
+  --shadow-button-primary: 0 2px 8px rgba(37, 99, 235, 0.35);
+}
+
+/* ========================================
+   Base Styles
+   ======================================== */
+
+html {
+  scroll-behavior: smooth;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+body {
+  background-color: var(--color-bg-page);
+  color: var(--color-text-body);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Prevent browsers from synthesizing faux bold/italic for fallback fonts.
+     Inter Fallback has matched metrics but different glyph shapes;
+     synthesis would distort it. Also saves layout cost. */
+  font-synthesis: none;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+/* ========================================
+   Typography
+   ======================================== */
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--color-text-heading);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+h1 { font-size: 1.75rem; font-weight: 700; }   /* 28px mobile — Bold for page titles */
+h2 { font-size: 1.5rem; font-weight: 600; }    /* 24px mobile — Semibold for section headings */
+h3 { font-size: 1.125rem; font-weight: 600; }  /* 18px mobile — Semibold for card titles */
+
+@media (min-width: 640px) {
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.625rem; }
+  h3 { font-size: 1.25rem; }
+}
+
+@media (min-width: 1024px) {
+  h1 { font-size: 2.25rem; }                   /* 36px desktop */
+  h2 { font-size: 1.75rem; }                   /* 28px desktop */
+  h3 { font-size: 1.25rem; }                   /* 20px desktop */
+}
+h4 { font-size: 1.125rem; font-weight: 500; }  /* 18px — Medium for sub-headings */
+h5 { font-size: 1rem; font-weight: 500; }      /* 16px — Medium for minor headings */
+h6 { font-size: 0.875rem; font-weight: 500; }  /* 14px — Medium for caption headings */
+
+p {
+  margin-bottom: 1rem;
+  color: var(--color-text-body);
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color 150ms ease-out;
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+}
+
+/* ========================================
+   Prose / Article content
+   ======================================== */
+
+.prose {
+  max-width: 760px;
+  line-height: 1.8;
+}
+
+.prose h1 { font-size: 2rem; margin-top: 2.5rem; margin-bottom: 1rem; }
+.prose h2 { font-size: 1.5rem; margin-top: 2rem; margin-bottom: 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--color-border); }
+.prose h3 { font-size: 1.2rem; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+.prose p { margin-bottom: 1.25rem; }
+.prose ul, .prose ol { margin-bottom: 1.25rem; padding-left: 1.5rem; }
+.prose li { margin-bottom: 0.5rem; }
+.prose img { max-width: 100%; border-radius: var(--radius-card); margin: 1.5rem 0; }
+.prose blockquote {
+  border-left: 3px solid var(--color-primary);
+  padding-left: 1rem;
+  margin: 1.5rem 0;
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+.prose code {
+  background: var(--color-bg-secondary);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  border: 1px solid var(--color-border);
+}
+.prose pre {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.prose pre code {
+  background: none;
+  padding: 0;
+  border: none;
+  font-size: inherit;
+}
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.prose iframe,
+.prose video {
+  max-width: 100%;
+}
+
+/* Code blocks in Shiki */
+.prose pre.astro-code {
+  background: #1e293b !important;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 1rem 1.25rem;
+}
+
+/* ========================================
+   Scrollbar styling
+   ======================================== */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-page);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+/* ========================================
+   Reduced motion
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Reveal elements: instant visibility, no motion */
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ========================================
+   Scroll Reveal System
+   ========================================
+
+   JS applies .reveal-hidden only after IntersectionObserver
+   is set up. If JS fails, content stays visible — no content gating.
+*/
+
+.reveal {
+  transition:
+    opacity 0.6s var(--ease-out-expo),
+    transform 0.6s var(--ease-out-expo);
+}
+
+.reveal.reveal-hidden {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Staggered children: apply --i via inline style on each child */
+.reveal-stagger > .reveal {
+  transition-delay: calc(var(--reveal-i, 0) * 60ms);
+}
+
+/* ========================================
+   Page Entrance
+   ======================================== */
+
+/* ========================================
+   View Transition API — Page Transitions
+   ======================================== */
+
+/* Crossfade between pages */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: 200ms var(--ease-out-quart) both fade-out;
+  }
+
+  ::view-transition-new(root) {
+    animation: 400ms var(--ease-out-expo) both fade-in-up;
+  }
+}
+
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Persistent navbar: no transition animation */
+::view-transition-old(navbar),
+::view-transition-new(navbar) {
+  animation: none;
+}
+
+/* Navigation loading bar: shown during page transitions */
+#nav-loading-bar {
+  will-change: width, opacity;
+}
+
+/* ========================================
+   Font CLS Prevention
+   ========================================
+
+   Adjust fallback system font metrics to match Inter,
+   minimizing layout shift when the web font loads.
+   @fontsource already sets font-display: swap.
+*/
+
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('system-ui'), local('-apple-system'), local('Segoe UI');
+  size-adjust: 104%;
+  ascent-override: 90%;
+  descent-override: 22%;
+}
+
+/* ========================================
+   Content Visibility — below-fold optimization
+   ======================================== */
+
+/* Off-screen sections skip rendering work until they approach the viewport.
+   Saves paint/layout cost for long pages without changing visual output. */
+.section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 500px;
+}
+
+/* Hero section is always above the fold — never defer it */
+.section:first-of-type {
+  content-visibility: visible;
+  contain-intrinsic-size: none;
+}
+
+/* ========================================
+   Image Loading
+   ======================================== */
+
+/* Fade-in images once loaded. Apply class="img-loading" to <img> tags. */
+.img-loading {
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out-quart);
+}
+
+.img-loading.is-loaded {
+  opacity: 1;
+}
+
+/* Reserve aspect ratio before image loads to prevent CLS.
+   Wrap images in a container with explicit aspect-ratio or use
+   width/height attributes on the <img> tag. */
+.img-wrapper {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-bg-secondary);
+}
+
+.img-wrapper img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Subtle shimmer placeholder for image wrappers */
+.img-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-border) 50%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+
+/* Shimmer visible only while image loads */
+.img-wrapper:not(.is-loaded)::before {
+  opacity: 0.5;
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ========================================
+   Reduced Motion — loading bar & shimmer
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  #nav-loading-bar {
+    transition: none !important;
+  }
+
+  .img-wrapper::before {
+    animation: none !important;
+  }
+}
+
+/* ========================================
+   Focus styles
+   ======================================== */
+
+/* Focus styles — visible keyboard focus ring for all interactive elements */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Windows High Contrast Mode / forced-colors support */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* ========================================
+   Utility classes
+   ======================================== */
+
+.container-page {
+  width: 100%;
+  max-width: 1152px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 2rem;
+  padding-right: 2rem;
+}
+
+@media (max-width: 640px) {
+  .container-page {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+}
+
+/* Section spacing */
+.section {
+  padding-top: 5rem;
+  padding-bottom: 5rem;
+}
+
+@media (min-width: 1024px) {
+  .section {
+    padding-top: 7rem;
+    padding-bottom: 7rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .section {
+    padding-top: 3.5rem;
+    padding-bottom: 3.5rem;
+  }
+}

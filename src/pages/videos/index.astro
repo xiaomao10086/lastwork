@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import VideoCard from '../../components/VideoCard.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { getCollection } from 'astro:content';
+
+const videos = await getCollection('videos');
+
+const siteUrl = Astro.site?.href ?? 'https://mark-portfolio.dev';
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  '@id': `${siteUrl}/videos#collection`,
+  name: 'Mark 的视频系列',
+  description: 'Mark 的视频系列 — AI 编程入门、Python 学习和项目开发。',
+  url: `${siteUrl}/videos`,
+  inLanguage: 'zh-CN',
+};
+---
+
+<BaseLayout
+  title="视频"
+  description="Mark 的视频系列 — AI 编程入门、Python 学习和项目开发。记录学习过程，分享开发经验。"
+  keywords="编程视频,AI编程教程,Python学习,项目开发,视频教程,Mark视频,编程入门"
+  structuredData={structuredData}
+>
+  <section class="section pt-28 lg:pt-36">
+    <div class="container-page">
+      <SectionHeading
+        title="视频"
+        subtitle="记录学习过程，分享开发经验"
+        headingLevel="h1"
+      />
+
+      {videos.length > 0 ? (
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {videos.map((video) => (
+            <VideoCard video={video} />
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          icon="play"
+          title="还没有视频内容"
+          description="计划涵盖 AI 编程入门、Python 学习和项目开发等系列，敬请期待。"
+        />
+      )}
+
+      <!-- Future video series plan -->
+      <div class="mt-16 max-w-3xl mx-auto">
+        <h3 class="text-lg font-semibold text-[var(--color-text-heading)] mb-6 text-center">计划中的视频系列</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {[
+            { title: 'AI 编程入门', desc: '如何使用 AI 辅助写代码，提高开发效率' },
+            { title: 'Python 学习', desc: '从零开始学习 Python 编程' },
+            { title: '项目开发', desc: '完整的项目从零到上线全过程' },
+            { title: 'AI Agent 开发', desc: '学习如何开发自己的 AI Agent' },
+          ].map((series) => (
+            <div class="p-4 rounded-xl bg-[var(--color-bg-card)] border border-[var(--color-border)]">
+              <h4 class="font-semibold text-[var(--color-text-heading)] text-sm">{series.title}</h4>
+              <p class="mt-1 text-xs text-[var(--color-text-muted)]">{series.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

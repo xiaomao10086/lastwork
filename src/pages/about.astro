@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { getOwnerInfo } from '../utils/site-config';
+
+const owner = getOwnerInfo();
+
+const siteUrl = Astro.site?.href ?? 'https://mark-portfolio.dev';
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': `${siteUrl}/about#person`,
+  name: owner.name,
+  description: owner.description,
+  url: `${siteUrl}/about`,
+  jobTitle: owner.headline,
+  sameAs: [
+    owner.github,
+    owner.youtube,
+    owner.bilibili,
+    owner.x,
+  ].filter(Boolean),
+};
+---
+
+<BaseLayout
+  title="关于我"
+  description="了解 Mark 的学习历程、技术方向和未来目标。一个正在学习 AI 编程的学生。"
+  keywords="关于Mark,编程学习,AI编程,前端开发,Python,个人介绍,学习历程"
+  structuredData={structuredData}
+>
+  <section class="section pt-20 lg:pt-24">
+    <div class="container-page">
+      <SectionHeading
+        title="关于我"
+        subtitle="一个正在学习 AI 编程的学生"
+        align="left"
+        headingLevel="h1"
+      />
+
+      <div class="max-w-3xl">
+        <!-- Avatar & intro -->
+        <!--
+          TODO: Avatar photo
+          Replace with real photo of Mark.
+          - Size: 200x200px (rendered at 96x96px for 2x retina)
+          - Format: JPG or WebP
+          - Fallback: initial letter shown below
+        -->
+        <div class="flex flex-wrap items-center gap-6 mb-10">
+          <div class="w-24 h-24 rounded-full bg-gradient-to-br from-[var(--color-primary)]/10 to-[var(--color-accent)]/10 border-2 border-[var(--color-primary)]/20 flex items-center justify-center shrink-0">
+            <span class="text-3xl font-bold text-[var(--color-primary)]/40">{owner.name.charAt(0)}</span>
+          </div>
+          <div>
+            <h2 class="text-xl font-semibold text-[var(--color-text-heading)]">{owner.name}</h2>
+            <p class="text-[var(--color-text-muted)]">{owner.headline}</p>
+          </div>
+        </div>
+
+        <!-- Why coding -->
+        <div class="prose max-w-none">
+          <h2>为什么学习编程</h2>
+          <p>
+            编程是一种创造工具的能力。在 AI 时代，编程不再只是写代码，而是学会如何与 AI 协作，
+            用更高效的方式解决问题、创造价值。我希望通过学习编程和 AI，能够独立完成从想法到产品的全过程。
+          </p>
+
+          <h2>当前学习方向</h2>
+          <ul>
+            <li>前端开发：Vue、React、响应式设计</li>
+            <li>后端开发：Node.js、Spring Boot、FastAPI</li>
+            <li>数据库：MySQL、PostgreSQL、Redis</li>
+            <li>工程化：Git、Docker、CI/CD、部署</li>
+            <li>AI Coding：Prompt Engineering、AI Agent、LLM 应用开发</li>
+          </ul>
+
+          <h2>未来目标</h2>
+          <ul>
+            <li>独立完成全栈项目开发</li>
+            <li>掌握 AI 辅助开发的完整工作流</li>
+            <li>持续输出博客和视频内容</li>
+            <li>建立一个长期维护的个人品牌网站</li>
+          </ul>
+
+          <h2>兴趣爱好</h2>
+          <p>
+            除了编程，我喜欢研究新工具、探索高效的开发工作流、整理知识体系。
+            业余时间也会关注科技资讯、玩独立游戏、看技术博客。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

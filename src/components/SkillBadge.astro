@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro';
+
+export interface Props {
+  name: string;
+  icon?: string;
+}
+
+const { name, icon } = Astro.props;
+---
+
+<div class="flex items-center gap-2.5 p-3.5 rounded-xl transition-colors duration-150
+  bg-[var(--color-bg-card)] border border-[var(--color-border)]
+  hover:bg-[var(--color-bg-secondary)]"
+>
+  {
+    icon && (
+      <span class="w-6 h-6 flex items-center justify-center shrink-0">
+        <Icon name={icon} size={16} class="text-[var(--color-primary)]" />
+      </span>
+    )
+  }
+  <span class="text-sm font-medium text-[var(--color-text-heading)]">{name}</span>
+</div>

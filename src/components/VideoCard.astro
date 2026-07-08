@@ -1,0 +1,80 @@
+---
+import Icon from './Icon.astro';
+import type { CollectionEntry } from 'astro:content';
+
+export interface Props {
+  video: CollectionEntry<'videos'>;
+}
+
+const { video } = Astro.props;
+const { data } = video;
+
+const hasLink = Boolean(data.url);
+
+const cardBase = 'block rounded-xl overflow-hidden no-underline bg-[var(--color-bg-card)] border border-[var(--color-border)]';
+const cardInteractive = 'transition-shadow transition-transform duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)] focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2';
+
+const titleClass = hasLink
+  ? 'text-[var(--color-text-heading)] group-hover:text-[var(--color-primary)] transition-colors duration-150'
+  : 'text-[var(--color-text-heading)]';
+---
+
+{
+  hasLink ? (
+    <a href={data.url} target="_blank" rel="noopener noreferrer" class={`group ${cardBase} ${cardInteractive}`}>
+      <div class="aspect-video bg-gradient-to-br from-[var(--color-primary)]/8 to-[var(--color-accent)]/8 flex items-center justify-center overflow-hidden">
+        <div class="w-14 h-14 rounded-full bg-[var(--color-bg-card)]/80 flex items-center justify-center shadow-sm transition-transform duration-300 ease-out group-hover:scale-110">
+          <Icon name="play" size={24} class="text-[var(--color-primary)] ml-0.5" />
+        </div>
+      </div>
+      <div class="p-5 lg:p-6">
+        <div class="flex items-center justify-between mb-2 gap-3 flex-wrap">
+          <p class="text-xs text-[var(--color-text-muted)] truncate">{data.series}</p>
+          {data.platform && (
+            <span class="shrink-0 px-2 py-0.5 text-xs rounded-full bg-[var(--color-bg-secondary)] text-[var(--color-text-muted)] border border-[var(--color-border)]">
+              {data.platform}
+            </span>
+          )}
+        </div>
+        <h3 class={`text-lg font-semibold leading-snug mb-3 ${titleClass}`}>
+          {data.title}
+        </h3>
+        <div class="flex flex-wrap gap-1.5">
+          {data.tags.map((tag: string) => (
+            <span class="inline-block px-2 py-0.5 text-xs rounded-full bg-[var(--color-bg-secondary)] text-[var(--color-text-muted)] border border-[var(--color-border)]">
+              {tag}
+            </span>
+          ))}
+        </div>
+      </div>
+    </a>
+  ) : (
+    <div class={cardBase}>
+      <div class="aspect-video bg-gradient-to-br from-[var(--color-primary)]/8 to-[var(--color-accent)]/8 flex items-center justify-center overflow-hidden">
+        <div class="w-14 h-14 rounded-full bg-[var(--color-bg-card)]/80 flex items-center justify-center shadow-sm">
+          <Icon name="play" size={24} class="text-[var(--color-primary)] ml-0.5" />
+        </div>
+      </div>
+      <div class="p-5 lg:p-6">
+        <div class="flex items-center justify-between mb-2 gap-3 flex-wrap">
+          <p class="text-xs text-[var(--color-text-muted)] truncate">{data.series}</p>
+          {data.platform && (
+            <span class="shrink-0 px-2 py-0.5 text-xs rounded-full bg-[var(--color-bg-secondary)] text-[var(--color-text-muted)] border border-[var(--color-border)]">
+              {data.platform}
+            </span>
+          )}
+        </div>
+        <h3 class="text-lg font-semibold text-[var(--color-text-heading)] leading-snug mb-3">
+          {data.title}
+        </h3>
+        <div class="flex flex-wrap gap-1.5">
+          {data.tags.map((tag: string) => (
+            <span class="inline-block px-2 py-0.5 text-xs rounded-full bg-[var(--color-bg-secondary)] text-[var(--color-text-muted)] border border-[var(--color-border)]">
+              {tag}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}

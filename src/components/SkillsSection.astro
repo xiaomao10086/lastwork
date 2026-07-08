@@ -1,0 +1,61 @@
+---
+import SkillBadge from './SkillBadge.astro';
+import SectionHeading from './SectionHeading.astro';
+
+// Skill-to-icon mapping — uses existing Icon.astro names
+// Skills without a mapping render with a subtle accent dot
+const skillIcons: Record<string, string> = {
+  'GitHub': 'brand-github',
+  'Git': 'git-branch',
+  'Linux': 'terminal-2',
+  'MySQL': 'database',
+  'PostgreSQL': 'database',
+};
+
+const skillGroups = [
+  {
+    category: '编程语言',
+    skills: ['HTML', 'CSS', 'JavaScript', 'Python', 'Java'],
+  },
+  {
+    category: '前端',
+    skills: ['Vue', 'React', 'Responsive Design'],
+  },
+  {
+    category: '后端 & 数据库',
+    skills: ['Node.js', 'Spring Boot', 'FastAPI', 'MySQL', 'PostgreSQL'],
+  },
+  {
+    category: '工程 & 部署',
+    skills: ['Git', 'GitHub', 'Linux', 'Docker', 'Vercel'],
+  },
+  {
+    category: 'AI Coding',
+    skills: ['Prompt Engineering', 'AI 辅助开发', 'AI Agent', 'LLM'],
+  },
+];
+---
+
+<section class="section bg-[var(--color-bg-secondary)]">
+  <div class="container-page">
+    <SectionHeading
+      title="技能"
+      subtitle="持续拓展技术边界"
+    />
+
+    <div class="max-w-4xl mx-auto space-y-10">
+      {skillGroups.map((group, gi) => (
+        <div class="reveal" style={`--reveal-i: ${gi}`}>
+          <h3 class="text-sm font-semibold text-[var(--color-text-muted)] uppercase tracking-wide mb-3">
+            {group.category}
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+            {group.skills.map((skill) => (
+              <SkillBadge name={skill} icon={skillIcons[skill]} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

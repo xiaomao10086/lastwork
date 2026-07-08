@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EmptyState from '../components/EmptyState.astro';
+---
+
+<BaseLayout
+  title="服务器错误"
+  description="抱歉，服务器遇到了暂时性问题，请稍后重试。"
+  noindex={true}
+>
+  <section class="section pt-28 lg:pt-36 min-h-[60vh] flex items-center">
+    <div class="container-page">
+      <EmptyState
+        variant="error"
+        icon="server"
+        title="服务器错误"
+        description="服务器暂时无法处理您的请求，请稍后重试。如果问题持续存在，请联系我。"
+        action={{ label: '刷新页面', href: 'javascript:location.reload()' }}
+      />
+    </div>
+  </section>
+</BaseLayout>

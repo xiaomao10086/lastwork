@@ -1,0 +1,36 @@
+---
+import BlogCard from './BlogCard.astro';
+import ProjectCard from './ProjectCard.astro';
+import SectionHeading from './SectionHeading.astro';
+import EmptyState from './EmptyState.astro';
+import type { CollectionEntry } from 'astro:content';
+
+export interface Props {
+  latestBlog: CollectionEntry<'blog'> | null;
+  latestProject: CollectionEntry<'projects'> | null;
+}
+
+const { latestBlog, latestProject } = Astro.props;
+---
+
+<section class="section bg-[var(--color-bg-secondary)]">
+  <div class="container-page">
+    <SectionHeading
+      title="最近更新"
+      subtitle="保持学习，持续记录"
+    />
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto reveal-stagger">
+      {latestBlog && <div class="reveal" style="--reveal-i: 0"><BlogCard post={latestBlog} /></div>}
+      {latestProject && <div class="reveal" style="--reveal-i: 1"><ProjectCard project={latestProject} /></div>}
+    </div>
+
+    {!latestBlog && !latestProject && (
+      <EmptyState
+        icon="inbox"
+        title="暂无更新"
+        description="保持学习，持续记录，新的内容即将到来。"
+      />
+    )}
+  </div>
+</section>

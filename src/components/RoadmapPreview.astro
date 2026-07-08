@@ -1,0 +1,46 @@
+---
+import Icon from './Icon.astro';
+import Timeline from './Timeline.astro';
+import TimelineItem from './TimelineItem.astro';
+import SectionHeading from './SectionHeading.astro';
+import Button from './Button.astro';
+
+const milestones = [
+  { title: 'HTML & CSS', status: 'completed' as const, description: '掌握网页结构与样式基础' },
+  { title: 'JavaScript', status: 'completed' as const, description: '理解核心概念与 DOM 操作' },
+  { title: 'Python', status: 'completed' as const, description: '掌握基础语法与脚本编写' },
+  { title: 'Vue / React', status: 'in-progress' as const, description: '学习现代前端框架' },
+  { title: '后端开发', status: 'in-progress' as const, description: 'Node.js、Spring Boot、FastAPI' },
+  { title: 'Docker & 部署', status: 'planned' as const, description: '容器化与持续部署' },
+  { title: 'AI Coding', status: 'in-progress' as const, description: 'Prompt Engineering、AI Agent、LLM' },
+  { title: '全栈项目实战', status: 'planned' as const, description: '整合前后端完成完整项目' },
+];
+---
+
+<section class="section">
+  <div class="container-page">
+    <SectionHeading
+      title="学习路线"
+      subtitle="记录从零开始的成长轨迹"
+    />
+
+    <div class="max-w-2xl mx-auto reveal">
+      <Timeline>
+        {milestones.map((milestone) => (
+          <TimelineItem
+            title={milestone.title}
+            description={milestone.description}
+            status={milestone.status}
+          />
+        ))}
+      </Timeline>
+    </div>
+
+    <div class="mt-10 text-center">
+      <Button href="/roadmap" variant="secondary">
+        查看完整路线
+        <Icon name="arrow-right" size={16} />
+      </Button>
+    </div>
+  </div>
+</section>

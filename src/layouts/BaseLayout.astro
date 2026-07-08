@@ -1,0 +1,299 @@
+---
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import SEO from '../components/SEO.astro';
+import StructuredData from '../components/StructuredData.astro';
+import { ViewTransitions } from 'astro:transitions';
+import '../styles/global.css';
+
+// ==========================================
+// Font Strategy
+// ==========================================
+// Inter (Latin): self-hosted via @fontsource, font-display: swap.
+//   Critical weights: 400 (body), 600 (headings), 700 (bold).
+//   Each Latin subset is ~23KB woff2 — preloaded for immediate rendering.
+//
+// Chinese text: system font stack (Microsoft YaHei / PingFang SC /
+//   Noto Sans CJK). No web font download needed — native OS fonts
+//   render with zero latency and excellent glyph coverage.
+//   This saves ~3.3MB compared to loading Noto Sans SC web fonts.
+//
+// JetBrains Mono: 400 only for code blocks (~30KB Latin subset).
+//   Code is a progressive enhancement; no preload needed.
+
+// Inter CSS — registers @font-face with font-display: swap + unicode-range
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+
+// JetBrains Mono — code blocks only (single weight, no preload)
+import '@fontsource/jetbrains-mono/400.css';
+
+// Preload critical Inter Latin woff2 files for instant font delivery.
+// These are the "first-paint" weights: body text (400) + headings (600/700).
+// crossorigin required — fonts use CORS even when same-origin.
+import inter400Latin from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
+import inter600Latin from '@fontsource/inter/files/inter-latin-600-normal.woff2?url';
+import inter700Latin from '@fontsource/inter/files/inter-latin-700-normal.woff2?url';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  keywords?: string;
+  ogImage?: string;
+  ogType?: string;
+  canonicalURL?: string;
+  publishedAt?: string;
+  updatedAt?: string;
+  noindex?: boolean;
+  /** JSON-LD structured data object — see StructuredData.astro for schema */
+  structuredData?: Record<string, unknown>;
+}
+
+const {
+  title,
+  description,
+  keywords,
+  ogImage,
+  ogType,
+  canonicalURL,
+  publishedAt,
+  updatedAt,
+  noindex,
+  structuredData,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- ============================================ -->
+    <!-- Early Hints — preload critical fonts before CSS is parsed -->
+    <!-- These fire as soon as the browser sees them, not after CSSOM construction -->
+    <!-- ============================================ -->
+    <link rel="preload" as="font" type="font/woff2" href={inter400Latin} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={inter600Latin} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={inter700Latin} crossorigin />
+
+    <!-- ============================================ -->
+    <!-- Resource Hints — prefetch likely next pages   -->
+    <!-- Browser fetches these during idle time after onload -->
+    <!-- ============================================ -->
+    <link rel="prefetch" href="/blog" as="document" />
+    <link rel="prefetch" href="/portfolio" as="document" />
+
+    <!-- ============================================ -->
+    <!-- Brand Resources — favicon, icons, manifest   -->
+    <!-- ============================================ -->
+
+    <!-- Favicon: SVG primary (all modern browsers), PNG fallback for legacy -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+
+    <!-- Apple Touch Icon (iOS home screen, Safari bookmarks) -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+
+    <!-- Web App Manifest (PWA install, Android home screen) -->
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Theme Color (browser chrome tint on Android, Windows, etc.) -->
+    <meta name="theme-color" content="#3B82F6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)" />
+
+    <!-- Apple Mobile Web App (iOS standalone mode) -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Mark's Portfolio" />
+
+    <!-- Safari Pinned Tab (monochrome SVG for Safari's tab bar) -->
+    <link rel="mask-icon" href="/assets/safari-pinned-tab.svg" color="#3B82F6" />
+
+    <!-- Microsoft Tile (Windows 10/11 start menu pinning) -->
+    <meta name="msapplication-TileImage" content="/assets/android-chrome-512.png" />
+    <meta name="msapplication-TileColor" content="#3B82F6" />
+
+    <!-- Theme flash prevention: must run before any render -->
+    <script is:inline>
+      (function() {
+        const stored = localStorage.getItem('theme');
+        const isDark = stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) document.documentElement.classList.add('dark');
+      })();
+    </script>
+
+    <SEO
+      title={title}
+      description={description}
+      keywords={keywords}
+      ogImage={ogImage}
+      ogType={ogType}
+      canonicalURL={canonicalURL}
+      publishedAt={publishedAt}
+      updatedAt={updatedAt}
+      noindex={noindex}
+    />
+
+    {structuredData && <StructuredData data={structuredData} />}
+
+    <!-- Extra head elements (RSS, etc.) — injected by child pages -->
+    <slot name="head" />
+
+    <!-- Page transitions: crossfade between routes (View Transition API) -->
+    <ViewTransitions />
+  </head>
+  <body class="min-h-screen flex flex-col overflow-x-hidden">
+    <!-- Navigation loading bar — shown during ViewTransition page navigations -->
+    <div
+      id="nav-loading-bar"
+      class="fixed top-0 left-0 z-[60] h-0.5 w-0 bg-[var(--color-primary)] opacity-0 transition-opacity duration-150 pointer-events-none"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Skip to main content — WCAG 2.4.1 Bypass Blocks -->
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100]
+        focus:px-4 focus:py-2 focus:bg-[#2563EB] focus:text-white focus:rounded-lg
+        focus:shadow-lg focus:no-underline focus:outline-2 focus:outline-offset-2 focus:outline-white"
+    >
+      跳到主要内容
+    </a>
+
+    <!-- Sentinel element for navbar scroll detection (IntersectionObserver) -->
+    <div id="nav-sentinel" class="absolute top-0 left-0 w-full h-px pointer-events-none" aria-hidden="true"></div>
+    <Navbar />
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer />
+  </body>
+</html>
+
+<!-- Scroll Reveal + Navigation Loading Bar -->
+<script>
+  (function() {
+    // ========================================
+    // 1. Scroll Reveal
+    // ========================================
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const reveals = document.querySelectorAll('.reveal');
+      if (reveals.length) {
+        reveals.forEach(el => el.classList.add('reveal-hidden'));
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                entry.target.classList.remove('reveal-hidden');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -40px 0px', threshold: 0.1 }
+        );
+
+        reveals.forEach(el => observer.observe(el));
+      }
+    }
+
+    // ========================================
+    // 2. Navigation Loading Bar
+    // Indeterminate progress bar during ViewTransition page navigations.
+    // Listens to astro:before-preparation (nav starts) and
+    // astro:page-load (new page ready).
+    // ========================================
+    const loadingBar = document.getElementById('nav-loading-bar');
+    if (!loadingBar) return;
+
+    let loadingTimer = null;
+
+    function showLoadingBar() {
+      if (!loadingBar) return;
+      // 80ms delay — don't flash for instant navigations
+      loadingTimer = setTimeout(() => {
+        if (!loadingBar) return;
+        loadingBar.style.opacity = '1';
+        loadingBar.style.transition = 'none';
+        loadingBar.style.width = '0%';
+        loadingBar.getBoundingClientRect(); // force reflow
+        loadingBar.style.transition = 'width 1.2s var(--ease-out-expo)';
+        loadingBar.style.width = '75%';
+      }, 80);
+    }
+
+    function hideLoadingBar() {
+      if (loadingTimer) { clearTimeout(loadingTimer); loadingTimer = null; }
+      if (!loadingBar) return;
+      loadingBar.style.transition = 'width 0.15s var(--ease-out-expo)';
+      loadingBar.style.width = '100%';
+      loadingBar.addEventListener('transitionend', function onEnd() {
+        loadingBar.removeEventListener('transitionend', onEnd);
+        loadingBar.style.opacity = '0';
+        loadingBar.style.transition = 'opacity 0.2s ease-out';
+        loadingBar.style.width = '0%';
+      }, { once: true });
+    }
+
+    document.addEventListener('astro:before-preparation', showLoadingBar);
+    document.addEventListener('astro:page-load', hideLoadingBar);
+    // Cleanup timer on failed navigations
+    document.addEventListener('astro:before-swap', () => {
+      if (loadingTimer) { clearTimeout(loadingTimer); loadingTimer = null; }
+    });
+
+    // ========================================
+    // 3. Image Loading — fade-in on load
+    // ========================================
+    document.querySelectorAll('.img-loading').forEach(img => {
+      if (img.complete) {
+        img.classList.add('is-loaded');
+      } else {
+        img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
+        img.addEventListener('error', () => img.classList.add('is-loaded'), { once: true });
+      }
+    });
+
+    // ========================================
+    // 4. Speculative Page Prefetch on Hover
+    // Prefetches linked pages when the user hovers over internal links,
+    // making subsequent navigation near-instant. Uses requestIdleCallback
+    // to avoid competing with more critical work.
+    // ========================================
+    const prefetched = new Set();
+    const prefetchQueue = new Set<string>();
+
+    function processPrefetchQueue() {
+      if (prefetchQueue.size === 0) return;
+      const urls = [...prefetchQueue];
+      prefetchQueue.clear();
+      for (const url of urls) {
+        if (prefetched.has(url)) continue;
+        prefetched.add(url);
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.as = 'document';
+        link.href = url;
+        document.head.appendChild(link);
+      }
+    }
+
+    document.addEventListener('mouseover', (e) => {
+      const target = (e.target as HTMLElement).closest('a[href]');
+      if (!target) return;
+      const href = target.getAttribute('href');
+      if (!href || href.startsWith('http') || href.startsWith('#') || href.startsWith('mailto:')) return;
+      if (prefetched.has(href) || prefetchQueue.has(href)) return;
+      prefetchQueue.add(href);
+      // @ts-ignore — requestIdleCallback
+      requestIdleCallback?.(processPrefetchQueue, { timeout: 2000 }) ?? setTimeout(processPrefetchQueue, 2000);
+    }, { passive: true });
+  })();
+</script>

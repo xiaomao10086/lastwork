@@ -1,0 +1,20 @@
+---
+export interface Props {
+  variant?: 'default' | 'completed' | 'in-progress' | 'planned';
+}
+
+const { variant = 'default' } = Astro.props;
+
+const variantClasses = {
+  default: 'bg-[var(--color-bg-secondary)] text-[var(--color-text-muted)] border border-[var(--color-border)]',
+  completed: 'bg-[#059669]/10 text-[#047857] border border-[#059669]/20',
+  'in-progress': 'bg-[#2563EB]/10 text-[#1D4ED8] border border-[#2563EB]/20',
+  planned: 'bg-[var(--color-bg-secondary)] text-[var(--color-text-muted)] border border-[var(--color-border)]',
+};
+
+const classes = `inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-full transition-colors duration-150 ${variantClasses[variant]}`;
+---
+
+<span class={classes}>
+  <slot />
+</span>
